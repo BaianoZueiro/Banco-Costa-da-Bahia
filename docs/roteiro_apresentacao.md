@@ -1,29 +1,43 @@
-# Roteiro de apresentação - dupla
+# Roteiro de apresentação - Banco Costa da Bahia
 
-**Integrantes:** Gabriel Martiniano e Rafael Costa.
+**Integrantes:** Gabriel Martiniano e Rafael Costa
 
-Tempo sugerido: 9 a 11 minutos.
+**Tempo sugerido:** 10 a 12 minutos
 
-## Apresentador 1 - parte técnica - 6 a 7 minutos
+**Divisão:** Gabriel explica a parte técnica; Rafael executa os testes e encerra.
 
-### 1. Problema e objetivo - 40 segundos
+## Gabriel Martiniano - parte técnica - 6 a 7 minutos
 
-> O Banco Costa da Bahia é um banco fictício criado para demonstrar como o
-> PostgreSQL pode centralizar regras financeiras. O sistema controla clientes,
-> agências, contas, saldos, movimentações, transferências e auditoria.
+### 1. Abertura - 40 segundos
 
-### 2. Modelagem - 1 minuto
+> Boa noite. Nosso projeto se chama Banco Costa da Bahia. É um banco fictício
+> desenvolvido para a disciplina Banco de Dados II. A proposta foi centralizar
+> no PostgreSQL as principais regras de contas, saldos, movimentações,
+> transferências e auditoria. Além do acesso pelo DBeaver, criamos um painel web
+> no VS Code que utiliza exatamente a mesma base de dados.
 
-- cliente pode possuir várias contas;
-- agência administra várias contas;
-- transferência liga origem e destino;
-- transferência gera duas movimentações;
-- auditoria preserva as alterações da conta.
+### 2. Arquitetura e modelagem - 1 minuto
 
-> A tabela de contas concentra saldo, limite e status. A movimentação funciona
-> como extrato e armazena o saldo anterior e posterior.
+> A arquitetura tem três camadas. No navegador temos HTML, CSS e JavaScript. A
+> API foi feita em Python com Flask e Psycopg. E no centro está o PostgreSQL,
+> no schema banco_costa. O DBeaver e o painel web não são bancos diferentes:
+> são duas interfaces acessando o mesmo schema.
 
-### 3. Views - 1 minuto e 20 segundos
+> Na modelagem, um cliente pode ter várias contas e cada conta pertence a uma
+> agência. Uma transferência liga uma conta de origem e uma de destino. Ela
+> gera duas movimentações, uma de débito e outra de crédito. A tabela de
+> auditoria registra os estados anterior e novo da conta em JSONB.
+
+Mostre rapidamente as seis tabelas: `clientes`, `agencias`, `contas`,
+`transferencias`, `movimentacoes` e `auditoria_contas`.
+
+### 3. Views - 1 minuto e 10 segundos
+
+> Views eram requisito obrigatório. Criamos três. A vw_posicao_contas reúne
+> cliente, conta e agência e calcula o saldo disponível. A
+> vw_extrato_detalhado mostra o histórico com saldo anterior, saldo posterior e
+> contraparte. A vw_indicadores_mensais usa CTE, agregações e FILTER para
+> resumir créditos, débitos, saques e transferências.
 
 ```sql
 SET search_path TO banco_costa, public;
@@ -33,31 +47,28 @@ FROM vw_posicao_contas
 ORDER BY conta_id;
 ```
 
-> A View reúne contas, clientes e agências. Ela também calcula saldo disponível
-> somando saldo e limite. A aplicação consulta uma interface simples sem repetir
-> os JOINs.
+> O painel consulta essas Views. Assim, o front não repete JOINs complexos e a
+> mesma consulta pode ser usada no DBeaver, VS Code ou em outra aplicação.
 
-Depois cite `vw_extrato_detalhado` e `vw_indicadores_mensais`, destacando CTE,
-agregações e `FILTER`.
+### 4. Triggers - 1 minuto e 20 segundos
 
-### 4. Triggers - 1 minuto e 40 segundos
+> Também usamos Triggers para garantir regras independentemente da interface.
+> A Trigger de validação impede saldo abaixo do limite, limite em conta poupança
+> e encerramento com saldo diferente de zero. Outra atualiza automaticamente a
+> data e a hora. A auditoria usa OLD e NEW em JSONB. Também bloqueamos a
+> exclusão de contas movimentadas e tornamos o extrato imutável.
 
-> A Trigger de validação executa BEFORE INSERT ou UPDATE e FOR EACH ROW. Ela
-> impede saldo abaixo do limite, limite em poupança e encerramento com saldo.
+> A vantagem é que uma chamada pelo painel web não consegue ignorar essas
+> regras, porque a validação acontece no próprio PostgreSQL.
 
-Explique também:
+### 5. Stored Procedures e transação - 1 minuto e 20 segundos
 
-- atualização automática de data e hora;
-- auditoria AFTER INSERT, UPDATE ou DELETE com `OLD`, `NEW` e JSONB;
-- bloqueio de exclusão de conta movimentada;
-- extrato imutável.
-
-### 5. Stored Procedures - 1 minuto e 40 segundos
-
-> As Procedures de depósito e saque bloqueiam a conta com FOR UPDATE, validam o
-> status e registram o extrato. A transferência bloqueia as duas contas em ordem
-> fixa, atualiza os saldos, cria a transferência e gera débito e crédito na mesma
-> transação.
+> As três Procedures são depósito, saque e transferência. Depósito e saque
+> bloqueiam a conta com FOR UPDATE, validam o status, alteram o saldo e gravam o
+> extrato. A transferência bloqueia as duas contas em ordem fixa para reduzir
+> deadlock. Depois atualiza os dois saldos, cria a transferência e registra o
+> débito e o crédito na mesma transação. Se qualquer etapa falhar, nada é
+> confirmado.
 
 ```sql
 CALL sp_transferir(
@@ -69,66 +80,128 @@ CALL sp_transferir(
 );
 ```
 
-### 6. Encerramento e passagem - 40 segundos
+### 6. Painel web e CRUD - 1 minuto
 
-> O projeto aplica três Views, Triggers com diferentes eventos e momentos, três
-> Stored Procedures, constraints, índices, CTE, agregações e auditoria. Agora
-> minha dupla vai executar os testes e comprovar essas regras na prática.
+> No VS Code criamos um front simples e funcional. O painel mostra indicadores,
+> oferece CRUD de clientes, consulta contas, executa depósito, saque e
+> transferência e gera um relatório personalizado com exportação CSV. A API
+> aceita somente campos permitidos no relatório, evitando que o usuário injete
+> nomes arbitrários na consulta.
 
-## Apresentador 2 - testes - 3 a 4 minutos
+> A senha fica apenas no arquivo .env local, ignorado pelo Git. O front chama as
+> Procedures e consulta as Views; ele não duplica as regras financeiras.
 
-### Abertura
+Mostre a tela inicial, depois as abas **Clientes**, **Operações** e
+**Relatórios**.
 
-> Os testes foram separados do script de instalação. Eles verificam tanto o
-> resultado correto quanto as situações que o banco deve bloquear.
+### 7. Passagem para Rafael - 30 segundos
 
-### Demonstração
+> Portanto, atendemos Views, Triggers e Stored Procedures, além de constraints,
+> índices, joins, CTE, agregações, JSONB, CRUD e pesquisa interativa. Agora o
+> Rafael vai executar os testes e mostrar que as regras realmente são aplicadas.
 
-Execute `sql/02_testes.sql` com `Alt+X` e mostre as mensagens `PASSOU`.
+## Rafael Costa - testes e demonstração - 4 a 5 minutos
 
-Explique os principais testes:
+### 1. Abertura - 25 segundos
 
-1. as três Views retornam os dados esperados;
-2. Trigger atualiza data e hora;
-3. saldo abaixo do limite é bloqueado;
-4. saque sem saldo é rejeitado;
-5. transferência altera os dois saldos e cria dois movimentos;
-6. auditoria registra o `UPDATE`;
-7. movimentação não pode ser alterada;
-8. conta bloqueada recusa depósito;
-9. inventário confirma Views, Triggers e Procedures.
+> Os testes foram separados do script de instalação. Eles verificam tanto os
+> resultados esperados quanto as operações que o banco deve rejeitar. Os testes
+> que alteram dados usam transações com ROLLBACK, por isso a base de
+> demonstração continua consistente.
 
-### Segurança dos testes
+### 2. Testes no DBeaver - 2 minutos
 
-> Os testes que alteram dados utilizam transações finalizadas com ROLLBACK. As
-> exceções esperadas são capturadas em blocos PL/pgSQL. Nenhum teste usa DELETE,
-> então os dados de demonstração continuam iguais depois da execução.
+Abra `sql/02_testes.sql`, execute o arquivo inteiro com **Alt+X** e mostre as
+mensagens `PASSOU`.
 
-### Fechamento
+Fala durante a execução:
 
-> O resultado final confirma que todos os testes foram executados. Isso mostra
-> que as regras não estão apenas documentadas: elas são realmente aplicadas pelo
-> PostgreSQL.
+> Primeiro validamos as três Views. Depois confirmamos a atualização automática
+> de data e hora e a auditoria. Também tentamos ultrapassar o limite da conta,
+> sacar sem saldo, movimentar conta bloqueada e alterar o extrato. Nesses casos,
+> passar no teste significa que o PostgreSQL recusou a operação. O teste de
+> transferência confirma os dois saldos e as duas movimentações.
 
-## Perguntas prováveis
+Mostre o resultado `TODOS OS TESTES FORAM EXECUTADOS`.
+
+### 3. Demonstração integrada - 1 minuto e 20 segundos
+
+No painel web:
+
+1. confirme `schema online`;
+2. abra **Operações** e faça um depósito de valor pequeno;
+3. atualize a lista de contas;
+4. abra **Relatórios**, selecione alguns campos e gere o resultado;
+5. exporte o CSV se houver tempo.
+
+Fala:
+
+> Esta operação veio do navegador, passou pela API e chamou a Procedure no
+> PostgreSQL. Agora vou consultar o extrato no DBeaver. Como as duas interfaces
+> usam a mesma base, a movimentação aparece imediatamente na View.
+
+```sql
+SELECT *
+FROM banco_costa.vw_extrato_detalhado
+ORDER BY movimentacao_id DESC
+LIMIT 5;
+```
+
+### 4. Fechamento - 30 segundos
+
+> O inventário final confirma seis tabelas, três Views, seis Triggers, cinco
+> funções de Trigger e três Procedures. Os testes mostram que as regras não
+> estão apenas documentadas: elas são executadas pelo banco. Esse foi o projeto
+> Banco Costa da Bahia, desenvolvido por Gabriel Martiniano e Rafael Costa.
+
+## Ordem de telas para não perder tempo
+
+1. DBeaver: schema `banco_costa` expandido.
+2. DBeaver: `vw_posicao_contas`.
+3. Navegador: dashboard do painel.
+4. Navegador: uma operação e um relatório.
+5. DBeaver: `vw_extrato_detalhado`.
+6. DBeaver: execução completa de `02_testes.sql`.
+
+## Perguntas prováveis e respostas curtas
 
 **Por que usar Trigger?**  
-Para garantir a regra independentemente do cliente que acessa o banco.
+Para que a regra seja obrigatória em qualquer cliente que acesse o banco.
 
 **Por que usar Procedure?**  
-Para encapsular uma operação composta em uma única chamada reutilizável.
+Para encapsular operações compostas e executá-las de forma transacional.
 
-**Por que usar `FOR UPDATE`?**  
-Para impedir alterações simultâneas da mesma conta durante uma operação.
+**Por que `FOR UPDATE`?**
 
-**Por que existem duas movimentações na transferência?**  
-Porque uma conta recebe débito e a outra recebe crédito, mantendo o extrato de
-cada titular.
+Para impedir duas alterações simultâneas no mesmo saldo.
+
+**DBeaver e VS Code usam bancos diferentes?**
+
+Não. Os dois acessam `db_consultpsi`, schema `banco_costa`, em `localhost:5437`.
+
+**O que acontece se a transferência falhar no meio?**
+
+A transação é revertida e nenhum saldo ou movimento parcial permanece.
 
 **Por que o extrato é imutável?**  
-Registros financeiros devem ser preservados; uma correção deve ser outra
-movimentação, não uma edição do histórico.
+Porque histórico financeiro deve ser preservado; a correção deve ser outra
+movimentação.
 
-**Os dados são reais?**  
-Não. Todos são fictícios e exclusivamente acadêmicos.
+**Como a senha foi protegida?**
 
+Ela fica no `.env` local, que está no `.gitignore` e não é enviado ao GitHub.
+
+**Os dados são reais?**
+
+Não. Todos os dados são fictícios e exclusivamente acadêmicos.
+
+## Checklist de 15 minutos antes da apresentação
+
+- PostgreSQL e DBeaver abertos;
+- senha preenchida em `DB_PASSWORD` no `.env`;
+- tarefa `Banco Costa: iniciar front-end` executada;
+- página `http://127.0.0.1:5000` aberta;
+- arquivos `01_instalacao.sql` e `02_testes.sql` abertos;
+- zoom do editor e do navegador legível;
+- PDF aberto como plano B;
+- Gabriel inicia; Rafael testa e encerra.

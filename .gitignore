@@ -3,4 +3,8 @@ tmp/
 .DS_Store
 Thumbs.db
 .vscode/launch.json
+.env
+.venv/
+__pycache__/
+*.pyc
 

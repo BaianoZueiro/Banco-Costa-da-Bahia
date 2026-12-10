@@ -36,6 +36,7 @@ Banco-Costa-da-Bahia/
 |-- docs/
 |   |-- modelagem.md
 |   |-- roteiro_apresentacao.md
+|   |-- correcoes.md
 |   `-- como_executar.md
 `-- output/
     `-- pdf/
@@ -125,12 +126,22 @@ Consulte a [modelagem](docs/modelagem.md), o
 O material consolidado para a apresentação está em
 [Banco_Costa_da_Bahia_Manual_Apresentacao.pdf](output/pdf/Banco_Costa_da_Bahia_Manual_Apresentacao.pdf).
 
+O guia atualizado com as falas da dupla está em
+[Banco_Costa_da_Bahia_Guia_Final_e_Roteiro.pdf](output/pdf/Banco_Costa_da_Bahia_Guia_Final_e_Roteiro.pdf).
+
 ## VS Code
 
 O arquivo [`Banco-Costa-da-Bahia.code-workspace`](Banco-Costa-da-Bahia.code-workspace)
 abre o projeto já organizado no VS Code. O workspace recomenda o SQLTools e o
 driver PostgreSQL, prepara a conexão local sem armazenar senha e inclui snippets
 para a demonstração segura. Consulte o [guia do VS Code](docs/vscode.md).
+
+## Interface web em repositório separado
+
+O painel funcional do VS Code está no repositório
+[Front-Costa-da-Bahia](https://github.com/BaianoZueiro/Front-Costa-da-Bahia).
+Ele consulta este mesmo schema PostgreSQL e chama as Procedures já definidas
+aqui. Consulte também o [registro de correções](docs/correcoes.md).
 
 ## Integrantes
 
