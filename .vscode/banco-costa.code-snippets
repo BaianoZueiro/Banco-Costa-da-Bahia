@@ -1,0 +1,44 @@
+{
+  "Demonstração segura do Banco Costa": {
+    "scope": "sql",
+    "prefix": "banco-costa-demo",
+    "description": "Executa uma transferência de demonstração e desfaz as alterações.",
+    "body": [
+      "SET search_path TO banco_costa, public;",
+      "",
+      "BEGIN;",
+      "",
+      "CALL sp_transferir(",
+      "    1,",
+      "    2,",
+      "    100.00,",
+      "    'Demonstração no VS Code',",
+      "    NULL",
+      ");",
+      "",
+      "SELECT *",
+      "FROM vw_posicao_contas",
+      "WHERE conta_id IN (1, 2)",
+      "ORDER BY conta_id;",
+      "",
+      "SELECT *",
+      "FROM vw_extrato_detalhado",
+      "ORDER BY movimentacao_id DESC",
+      "LIMIT 2;",
+      "",
+      "ROLLBACK;"
+    ]
+  },
+  "Resumo do Banco Costa": {
+    "scope": "sql",
+    "prefix": "banco-costa-resumo",
+    "description": "Consulta as três Views do projeto.",
+    "body": [
+      "SET search_path TO banco_costa, public;",
+      "",
+      "SELECT * FROM vw_posicao_contas ORDER BY conta_id;",
+      "SELECT * FROM vw_extrato_detalhado ORDER BY movimentacao_id;",
+      "SELECT * FROM vw_indicadores_mensais ORDER BY mes;"
+    ]
+  }
+}

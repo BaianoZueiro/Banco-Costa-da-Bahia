@@ -1,0 +1,15 @@
+{
+  "folders": [
+    {
+      "name": "Banco Costa da Bahia",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "workbench.startupEditor": "none",
+    "explorer.compactFolders": false,
+    "files.exclude": {
+      "**/tmp": true
+    }
+  }
+}

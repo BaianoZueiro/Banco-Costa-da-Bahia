@@ -1,0 +1,26 @@
+{
+  "files.associations": {
+    "*.sql": "sql"
+  },
+  "[sql]": {
+    "editor.wordWrap": "off",
+    "editor.formatOnSave": false,
+    "editor.minimap.enabled": false
+  },
+  "sqltools.highlightQuery": true,
+  "sqltools.autoOpenSessionFiles": false,
+  "sqltools.connections": [
+    {
+      "name": "Banco Costa da Bahia",
+      "group": "Faculdade",
+      "driver": "PostgreSQL",
+      "server": "localhost",
+      "port": 5437,
+      "database": "db_consultpsi",
+      "username": "postgres",
+      "askForPassword": true,
+      "connectionTimeout": 15,
+      "previewLimit": 50
+    }
+  ]
+}

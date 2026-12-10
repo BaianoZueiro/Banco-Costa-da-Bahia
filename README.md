@@ -125,8 +125,17 @@ Consulte a [modelagem](docs/modelagem.md), o
 O material consolidado para a apresentação está em
 [Banco_Costa_da_Bahia_Manual_Apresentacao.pdf](output/pdf/Banco_Costa_da_Bahia_Manual_Apresentacao.pdf).
 
+## VS Code
+
+O arquivo [`Banco-Costa-da-Bahia.code-workspace`](Banco-Costa-da-Bahia.code-workspace)
+abre o projeto já organizado no VS Code. O workspace recomenda o SQLTools e o
+driver PostgreSQL, prepara a conexão local sem armazenar senha e inclui snippets
+para a demonstração segura. Consulte o [guia do VS Code](docs/vscode.md).
+
 ## Integrantes
 
-Projeto preparado para apresentação em dupla. Preencha os nomes dos
-integrantes antes da entrega, se o professor exigir a identificação no
-repositório.
+- Integrante 1: Gabriel Azevedo
+- Integrante 2: **PREENCHER O NOME DA DUPLA ANTES DA ENTREGA**
+
+Conforme a regra da atividade, os dois integrantes devem entregar o projeto e
+manter seus nomes identificados no repositório.
