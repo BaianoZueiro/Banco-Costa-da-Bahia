@@ -1,5 +1,7 @@
 # Roteiro de apresentação - dupla
 
+**Integrantes:** Gabriel Martiniano e Rafael Costa.
+
 Tempo sugerido: 9 a 11 minutos.
 
 ## Apresentador 1 - parte técnica - 6 a 7 minutos

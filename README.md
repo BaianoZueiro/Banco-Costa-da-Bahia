@@ -134,8 +134,8 @@ para a demonstração segura. Consulte o [guia do VS Code](docs/vscode.md).
 
 ## Integrantes
 
-- Integrante 1: Gabriel Azevedo
-- Integrante 2: **PREENCHER O NOME DA DUPLA ANTES DA ENTREGA**
+- Integrante 1: Gabriel Martiniano
+- Integrante 2: Rafael Costa
 
 Conforme a regra da atividade, os dois integrantes devem entregar o projeto e
 manter seus nomes identificados no repositório.
